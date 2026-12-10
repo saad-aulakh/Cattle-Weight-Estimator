@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Livestock Live-Weight Estimator — FYP Prototype</title>
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & VARIABLES
+       ========================================================================== */
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #e5e7eb;
+      --primary: #14532d;
+      --primary-hover: #166534;
+      --primary-soft: #dcfce7;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: #fcd34d;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 4px 12px rgba(17, 24, 39, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 28px 24px;
+      }
+    }
+
+    /* ==========================================================================
+       HEADER & PROTOTYPE BANNER
+       ========================================================================== */
+    header.app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-proto {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-fyp {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    h1.project-title {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .meta-item strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .disclaimer-box {
+      margin-top: 14px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+
+    /* ==========================================================================
+       BUTTONS & FORM CONTROLS
+       ========================================================================== */
+    button, .btn {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: #115e59;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-soft:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT GRID
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1.35fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       CANVAS & PRESET CONTROLS
+       ========================================================================== */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #86efac;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .ref-toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ref-toggle-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 0;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #eef2f6;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas#keypointCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    canvas#keypointCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    .ratio-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .ratio-stat span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .ratio-stat strong {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .measurement-sliders {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .measurement-sliders {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .slider-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .slider-top input[type="number"] {
+      width: 84px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    /* ==========================================================================
+       WEIGHT ESTIMATION CARD
+       ========================================================================== */
+    .result-highlight {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .metric-box.primary-metric {
+      background: var(--primary-soft);
+      border-color: #86efac;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-box.primary-metric .metric-label {
+      color: var(--primary);
+    }
+
+    .metric-value {
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--text);
+    }
+
+    .metric-box.primary-metric .metric-value {
+      color: var(--primary);
+    }
+
+    .metric-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .formula-note {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .validation-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .validation-row {
+        grid-template-columns: 1fr 1fr;
+        align-items: end;
+      }
+    }
+
+    .error-readout {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--primary);
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    /* ==========================================================================
+       RECORDS HISTORY TABLE
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* ==========================================================================
+       QUICK EDIT CONFIG SECTION
+       ========================================================================== */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .json-preview {
+      width: 100%;
+      min-height: 130px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--text);
+      margin-top: 10px;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ======================================================================
+         1. HEADER & PROTOTYPE NOTE
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <div class="badge-row">
+            <span class="badge badge-fyp">BS IT • Final Year Project Demo</span>
+            <span class="badge badge-proto">Interactive Web Prototype</span>
+          </div>
+          <h1 class="project-title" id="displayTitle">Cattle Live-Weight Estimator from Photos</h1>
+        </div>
+        <button type="button" id="toggleConfigBtn" class="btn-sm">Edit Config / JSON</button>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><strong>Team:</strong> <span id="displayTeam">Taimoor Khalid, Muhammad Saad, Hamza Safdar</span></div>
+        <div class="meta-item"><strong>Presenter:</strong> <span id="displayPresenter">Taimoor Khalid</span></div>
+        <div class="meta-item"><strong>Supervisor:</strong> <span id="displaySupervisor">Sir Tariq Mehmood</span></div>
+      </div>
+
+      <div class="disclaimer-box" role="note">
+        <strong>Prototype Notice:</strong> This is an interactive browser prototype built for FYP presentation, workflow walkthroughs, and parameter testing. It is <strong>not</strong> a compiled Android (.apk) build or a trained production YOLO-pose / scikit-learn model.
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN TWO-COLUMN WORKSPACE
+         ====================================================================== -->
+    <div class="main-grid">
+      <!-- LEFT COLUMN: INTERACTIVE PHOTO & KEYPOINT CANVAS -->
+      <section class="card" aria-label="Interactive Photo and Keypoint Canvas">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">1. Photo &amp; Keypoint Canvas</h2>
+            <p class="card-subtitle">Drag reference endpoints (blue) or body keypoints (green/amber) directly on the canvas.</p>
+          </div>
+          <label class="btn btn-sm" style="margin-bottom:0; cursor:pointer;">
+            Upload Photo
+            <input type="file" id="photoUploadInput" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+
+        <!-- Built-in Presets -->
+        <div class="preset-bar" role="group" aria-label="Built-in Animal Presets">
+          <button type="button" class="btn btn-sm preset-btn active" data-preset="cattle">Sahiwal Cattle Preset</button>
+          <button type="button" class="btn btn-sm preset-btn" data-preset="buffalo">Nili-Ravi Buffalo Preset</button>
+          <button type="button" class="btn btn-sm preset-btn" data-preset="goat">Beetal Goat Preset</button>
+        </div>
+
+        <!-- Reference Object & Reset Controls -->
+        <div class="canvas-toolbar">
+          <div class="ref-toggle-group">
+            <span style="font-weight:600;">Reference:</span>
+            <label>
+              <input type="radio" name="refObject" value="100" checked />
+              1m Stick (100 cm)
+            </label>
+            <label>
+              <input type="radio" name="refObject" value="29.7" />
+              A4 Sheet (29.7 cm)
+            </label>
+          </div>
+          <button type="button" id="resetPointsBtn" class="btn-sm">Reset Points</button>
+        </div>
+
+        <!-- Interactive Canvas -->
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="keypointCanvas"></canvas>
+        </div>
+
+        <!-- Pixel-to-CM Readout -->
+        <div class="ratio-bar">
+          <div class="ratio-stat">
+            <span>Ref Line Length</span>
+            <strong id="refPxReadout">0.0 px</strong>
+          </div>
+          <div class="ratio-stat">
+            <span>Scale Ratio</span>
+            <strong id="scaleRatioReadout">0.000 cm/px</strong>
+          </div>
+          <div class="ratio-stat">
+            <span>Body Span (Shoulder–Hip)</span>
+            <strong id="bodySpanPxReadout">0.0 px</strong>
+          </div>
+        </div>
+
+        <!-- Synchronized Sliders & Numeric Inputs -->
+        <div class="measurement-sliders">
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="heartGirthNum" style="margin-bottom:0;">Heart Girth (cm)</label>
+              <input type="number" id="heartGirthNum" min="40" max="280" step="0.5" value="165" />
+            </div>
+            <input type="range" id="heartGirthRange" min="40" max="280" step="0.5" value="165" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="bodyLengthNum" style="margin-bottom:0;">Body Length (cm)</label>
+              <input type="number" id="bodyLengthNum" min="45" max="260" step="0.5" value="142" />
+            </div>
+            <input type="range" id="bodyLengthRange" min="45" max="260" step="0.5" value="142" />
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: WEIGHT ESTIMATION CARD -->
+      <aside class="stack">
+        <section class="card" aria-label="Weight Estimation and Comparison">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">2. Weight Estimation &amp; Error Check</h2>
+              <p class="card-subtitle">Baseline formula vs. species-calibrated prototype estimate.</p>
+            </div>
+            <div style="min-width:130px;">
+              <label for="speciesSelect" style="font-size:11.5px; margin-bottom:2px;">Species</label>
+              <select id="speciesSelect">
+                <option value="Cattle">Cattle</option>
+                <option value="Buffalo">Buffalo</option>
+                <option value="Goat">Goat</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="result-highlight">
+            <div class="metric-box">
+              <div class="metric-label">Baseline Formula</div>
+              <div class="metric-value" id="baselineKgOut">0.0 kg</div>
+              <div class="metric-sub" id="baselineLbOut">0.0 lb (raw)</div>
+            </div>
+            <div class="metric-box primary-metric">
+              <div class="metric-label">Calibrated Estimate</div>
+              <div class="metric-value" id="calibratedKgOut">0.0 kg</div>
+              <div class="metric-sub" id="errorRangeOut">Range: ±6.5% (Target &lt;10%)</div>
+            </div>
+          </div>
+
+          <div class="formula-note">
+            Weight (lb) = (Heart Girth<sub>in</sub>² × Body Length<sub>in</sub>) ÷ 300<br />
+            1 in = 2.54 cm • 1 lb = 0.453592 kg • Multiplier: <span id="activeMultiplierText">1.00</span>×
+          </div>
+
+          <!-- Optional Actual Weight Validation -->
+          <div class="validation-row">
+            <div>
+              <label for="actualWeightInput">Actual Scale Weight (kg, optional)</label>
+              <input type="number" id="actualWeightInput" min="1" max="2000" step="0.1" placeholder="e.g., 310.0" />
+            </div>
+            <div class="error-readout" id="liveErrorReadout">
+              Live Error: Enter scale weight to compare (% &amp; MAE)
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="saveRecordBtn" class="btn-primary">Save Record</button>
+            <button type="button" id="exportCsvBtn" class="btn-accent">Download CSV</button>
+          </div>
+          <div class="status-toast" id="actionStatus" role="status" aria-live="polite"></div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- ======================================================================
+         4. RECORDS HISTORY & CSV EXPORT
+         ====================================================================== -->
+    <section class="card" style="margin-top:20px;" aria-label="Saved Weight Records">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">3. Saved Records History</h2>
+          <p class="card-subtitle">Stored locally in browser localStorage for demo testing and CSV export.</p>
+        </div>
+        <button type="button" id="clearAllRecordsBtn" class="btn-danger-soft btn-sm">Clear All Records</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Species</th>
+              <th>Girth (cm)</th>
+              <th>Length (cm)</th>
+              <th>Baseline (kg)</th>
+              <th>Calibrated (kg)</th>
+              <th>Actual (kg)</th>
+              <th>Error %</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody">
+            <tr>
+              <td colspan="9" class="empty-state">No records saved yet. Click "Save Record" above to add an entry.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. QUICK EDIT / CONFIG SECTION
+         ====================================================================== -->
+    <section class="card" id="configSection" style="margin-top:20px;" aria-label="Quick Edit Configuration">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">4. Quick Edit &amp; Demo Config</h2>
+          <p class="card-subtitle">Customize presentation text and species multipliers without touching code files.</p>
+        </div>
+        <button type="button" id="copyJsonBtn" class="btn-sm">Copy Editable Config JSON</button>
+      </div>
+
+      <div class="config-grid">
+        <div>
+          <label for="cfgTitle">Project Title</label>
+          <input type="text" id="cfgTitle" />
+        </div>
+        <div>
+          <label for="cfgPresenter">Presenter Name</label>
+          <input type="text" id="cfgPresenter" />
+        </div>
+        <div>
+          <label for="cfgSupervisor">Supervisor Name</label>
+          <input type="text" id="cfgSupervisor" />
+        </div>
+      </div>
+
+      <div class="config-grid">
+        <div>
+          <label for="cfgMultCattle">Cattle Multiplier</label>
+          <input type="number" id="cfgMultCattle" step="0.01" min="0.5" max="2.0" />
+        </div>
+        <div>
+          <label for="cfgMultBuffalo">Buffalo Multiplier</label>
+          <input type="number" id="cfgMultBuffalo" step="0.01" min="0.5" max="2.0" />
+        </div>
+        <div>
+          <label for="cfgMultGoat">Goat Multiplier</label>
+          <input type="number" id="cfgMultGoat" step="0.01" min="0.5" max="2.0" />
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="applyConfigBtn" class="btn-primary btn-sm">Apply Changes</button>
+        <button type="button" id="resetConfigBtn" class="btn-sm">Reset Defaults</button>
+      </div>
+
+      <textarea id="configJsonArea" class="json-preview" readonly aria-label="Editable Config JSON"></textarea>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         STATE & DEFAULT CONFIGURATION
+         ====================================================================== */
+      const STORAGE_RECORDS_KEY = "fyp_livestock_weight_records_v1";
+      const STORAGE_CONFIG_KEY = "fyp_livestock_weight_config_v1";
+
+      const DEFAULT_CONFIG = {
+        projectTitle: "Cattle Live-Weight Estimator from Photos",
+        teamMembers: "Taimoor Khalid, Muhammad Saad, Hamza Safdar",
+        presenterName: "Taimoor Khalid",
+        supervisorName: "Sir Tariq Mehmood",
+        errorBandPercent: 6.5,
+        multipliers: {
+          Cattle: 1.0,
+          Buffalo: 1.04,
+          Goat: 0.92
+        }
+      };
+
+      // Normalized (0..1) default keypoints per preset so canvas scales cleanly
+      const PRESETS = {
+        cattle: {
+          species: "Cattle",
+          label: "Sahiwal Cattle",
+          bodyColor: "#9a3412",
+          spotColor: "#c2410c",
+          heartGirthCm: 168,
+          bodyLengthCm: 145,
+          points: {
+            refStart: { x: 0.10, y: 0.84, label: "Ref A", color: "#1d4ed8" },
+            refEnd:   { x: 0.30, y: 0.84, label: "Ref B", color: "#1d4ed8" },
+            shoulder: { x: 0.36, y: 0.42, label: "Shoulder", color: "#15803d" },
+            girth:    { x: 0.50, y: 0.56, label: "Heart Girth", color: "#b45309" },
+            hip:      { x: 0.76, y: 0.43, label: "Hip/Tail", color: "#15803d" }
+          }
+        },
+        buffalo: {
+          species: "Buffalo",
+          label: "Nili-Ravi Buffalo",
+          bodyColor: "#1f2937",
+          spotColor: "#374151",
+          heartGirthCm: 184,
+          bodyLengthCm: 154,
+          points: {
+            refStart: { x: 0.10, y: 0.84, label: "Ref A", color: "#1d4ed8" },
+            refEnd:   { x: 0.29, y: 0.84, label: "Ref B", color: "#1d4ed8" },
+            shoulder: { x: 0.34, y: 0.40, label: "Shoulder", color: "#15803d" },
+            girth:    { x: 0.50, y: 0.58, label: "Heart Girth", color: "#b45309" },
+            hip:      { x: 0.77, y: 0.42, label: "Hip/Tail", color: "#15803d" }
+          }
+        },
+        goat: {
+          species: "Goat",
+          label: "Beetal Goat",
+          bodyColor: "#78350f",
+          spotColor: "#d97706",
+          heartGirthCm: 78,
+          bodyLengthCm: 68,
+          points: {
+            refStart: { x: 0.10, y: 0.84, label: "Ref A", color: "#1d4ed8" },
+            refEnd:   { x: 0.32, y: 0.84, label: "Ref B", color: "#1d4ed8" },
+            shoulder: { x: 0.40, y: 0.47, label: "Shoulder", color: "#15803d" },
+            girth:    { x: 0.51, y: 0.58, label: "Heart Girth", color: "#b45309" },
+            hip:      { x: 0.70, y: 0.48, label: "Hip/Tail", color: "#15803d" }
+          }
+        }
+      };
+
+      let config = loadConfig();
+      let records = loadRecords();
+      let currentPresetKey = "cattle";
+      let refRealCm = 100; // 100 cm (1m stick) or 29.7 cm (A4)
+      let heartGirthCm = PRESETS.cattle.heartGirthCm;
+      let bodyLengthCm = PRESETS.cattle.bodyLengthCm;
+      let points = clonePoints(PRESETS.cattle.points);
+      let uploadedImage = null;
+      let activeDragKey = null;
+      let lastComputed = { baselineKg: 0, baselineLb: 0, calibratedKg: 0, errorPct: null };
+
+      /* ======================================================================
+         DOM REFERENCES
+         ====================================================================== */
+      const canvas = document.getElementById("keypointCanvas");
+      const ctx = canvas.getContext("2d");
+      const canvasWrapper = document.getElementById("canvasWrapper");
+
+      const photoUploadInput = document.getElementById("photoUploadInput");
+      const presetButtons = Array.from(document.querySelectorAll(".preset-btn"));
+      const refRadios = Array.from(document.querySelectorAll('input[name="refObject"]'));
+      const resetPointsBtn = document.getElementById("resetPointsBtn");
+
+      const refPxReadout = document.getElementById("refPxReadout");
+      const scaleRatioReadout = document.getElementById("scaleRatioReadout");
+      const bodySpanPxReadout = document.getElementById("bodySpanPxReadout");
+
+      const heartGirthNum = document.getElementById("heartGirthNum");
+      const heartGirthRange = document.getElementById("heartGirthRange");
+      const bodyLengthNum = document.getElementById("bodyLengthNum");
+      const bodyLengthRange = document.getElementById("bodyLengthRange");
+
+      const speciesSelect = document.getElementById("speciesSelect");
+      const baselineKgOut = document.getElementById("baselineKgOut");
+      const baselineLbOut = document.getElementById("baselineLbOut");
+      const calibratedKgOut = document.getElementById("calibratedKgOut");
+      const errorRangeOut = document.getElementById("errorRangeOut");
+      const activeMultiplierText = document.getElementById("activeMultiplierText");
+      const actualWeightInput = document.getElementById("actualWeightInput");
+      const liveErrorReadout = document.getElementById("liveErrorReadout");
+
+      const saveRecordBtn = document.getElementById("saveRecordBtn");
+      const exportCsvBtn = document.getElementById("exportCsvBtn");
+      const clearAllRecordsBtn = document.getElementById("clearAllRecordsBtn");
+      const recordsTableBody = document.getElementById("recordsTableBody");
+      const actionStatus = document.getElementById("actionStatus");
+
+      const toggleConfigBtn = document.getElementById("toggleConfigBtn");
+      const configSection = document.getElementById("configSection");
+      const cfgTitle = document.getElementById("cfgTitle");
+      const cfgPresenter = document.getElementById("cfgPresenter");
+      const cfgSupervisor = document.getElementById("cfgSupervisor");
+      const cfgMultCattle = document.getElementById("cfgMultCattle");
+      const cfgMultBuffalo = document.getElementById("cfgMultBuffalo");
+      const cfgMultGoat = document.getElementById("cfgMultGoat");
+      const applyConfigBtn = document.getElementById("applyConfigBtn");
+      const resetConfigBtn = document.getElementById("resetConfigBtn");
+      const copyJsonBtn = document.getElementById("copyJsonBtn");
+      const configJsonArea = document.getElementById("configJsonArea");
+
+      /* ======================================================================
+         STORAGE HELPERS
+         ====================================================================== */
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CONFIG_KEY);
+          if (!raw) return structuredCloneFallback(DEFAULT_CONFIG);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredCloneFallback(DEFAULT_CONFIG),
+            ...parsed,
+            multipliers: {
+              ...DEFAULT_CONFIG.multipliers,
+              ...(parsed.multipliers || {})
+            }
+          };
+        } catch (err) {
+          return structuredCloneFallback(DEFAULT_CONFIG);
+        }
+      }
+
+      function saveConfigToStorage() {
+        try {
+          localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(config));
+        } catch (err) {
+          // Ignore storage quota errors in restricted environments
+        }
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveRecordsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function structuredCloneFallback(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function clonePoints(ptMap) {
+        return structuredCloneFallback(ptMap);
+      }
+
+      function setStatus(msg) {
+        actionStatus.textContent = msg;
+        if (msg) {
+          clearTimeout(setStatus._timer);
+          setStatus._timer = setTimeout(() => {
+            actionStatus.textContent = "";
+          }, 3500);
+        }
+      }
+
+      /* ======================================================================
+         CONFIG UI SYNC
+         ====================================================================== */
+      function syncConfigToUI() {
+        document.getElementById("displayTitle").textContent = config.projectTitle;
+        document.title = config.projectTitle + " — FYP Prototype";
+        document.getElementById("displayTeam").textContent = config.teamMembers;
+        document.getElementById("displayPresenter").textContent = config.presenterName;
+        document.getElementById("displaySupervisor").textContent = config.supervisorName;
+
+        cfgTitle.value = config.projectTitle;
+        cfgPresenter.value = config.presenterName;
+        cfgSupervisor.value = config.supervisorName;
+        cfgMultCattle.value = config.multipliers.Cattle;
+        cfgMultBuffalo.value = config.multipliers.Buffalo;
+        cfgMultGoat.value = config.multipliers.Goat;
+
+        configJsonArea.value = JSON.stringify(config, null, 2);
+        updateWeightCalculations();
+      }
+
+      /* ======================================================================
+         CANVAS SIZING & DRAWING
+         ====================================================================== */
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawCanvas();
+      }
+
+      function getLogicalSize() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      }
+
+      function toPx(pt) {
+        const { width, height } = getLogicalSize();
+        return { x: pt.x * width, y: pt.y * height };
+      }
+
+      function distPx(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      function drawPresetAnimal(preset, width, height) {
+        // Subtle farm ground line
+        const groundY = height * 0.74;
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, groundY, width, height - groundY);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(width, groundY);
+        ctx.stroke();
+
+        // Scale silhouette nicely around center
+        const cx = width * 0.55;
+        const cy = height * 0.50;
+        const s = Math.min(width / 700, height / 430);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(s, s);
+
+        // Legs
+        ctx.fillStyle = preset.bodyColor;
+        const legPositions = [-125, -95, 85, 115];
+        legPositions.forEach((lx) => {
+          ctx.beginPath();
+          ctx.roundRect(lx, 20, 18, 95, 6);
+          ctx.fill();
+        });
+
+        // Torso
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 145, 66, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Patch / pattern
+        ctx.fillStyle = preset.spotColor;
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.ellipse(-25, -8, 48, 28, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Neck & Head (on the left side)
+        ctx.fillStyle = preset.bodyColor;
+        ctx.beginPath();
+        ctx.ellipse(-148, -24, 42, 26, -0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(-185, -36, 30, 18, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ear
+        ctx.beginPath();
+        ctx.ellipse(-172, -52, 14, 6, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tail
+        ctx.strokeStyle = preset.bodyColor;
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(142, -8);
+        ctx.quadraticCurveTo(175, 12, 165, 58);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Watermark label
+        ctx.fillStyle = "rgba(17, 24, 39, 0.55)";
+        ctx.font = "600 12px " + getComputedStyle(document.body).fontFamily;
+        ctx.fillText("Illustrated Test Preset: " + preset.label, 14, 24);
+      }
+
+      function drawCanvas() {
+        const { width, height } = getLogicalSize();
+        ctx.clearRect(0, 0, width, height);
+
+        if (uploadedImage) {
+          // Fit image cleanly inside canvas while preserving aspect ratio
+          const imgRatio = uploadedImage.width / uploadedImage.height;
+          const boxRatio = width / height;
+          let drawW = width;
+          let drawH = height;
+          let offsetX = 0;
+          let offsetY = 0;
+
+          if (imgRatio > boxRatio) {
+            drawH = width / imgRatio;
+            offsetY = (height - drawH) / 2;
+          } else {
+            drawW = height * imgRatio;
+            offsetX = (width - drawW) / 2;
+          }
+          ctx.drawImage(uploadedImage, offsetX, offsetY, drawW, drawH);
+        } else {
+          drawPresetAnimal(PRESETS[currentPresetKey], width, height);
+        }
+
+        const pRefA = toPx(points.refStart);
+        const pRefB = toPx(points.refEnd);
+        const pShoulder = toPx(points.shoulder);
+        const pGirth = toPx(points.girth);
+        const pHip = toPx(points.hip);
+
+        // Draw reference line
+        ctx.strokeStyle = "#1d4ed8";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pRefA.x, pRefA.y);
+        ctx.lineTo(pRefB.x, pRefB.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw body measurement lines (Shoulder -> Hip and Shoulder -> Girth)
+        ctx.strokeStyle = "#15803d";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pShoulder.x, pShoulder.y);
+        ctx.lineTo(pHip.x, pHip.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pShoulder.x, pShoulder.y);
+        ctx.lineTo(pGirth.x, pGirth.y);
+        ctx.stroke();
+
+        // Draw interactive handles
+        Object.entries(points).forEach(([key, pt]) => {
+          const pos = toPx(pt);
+          const isActive = activeDragKey === key;
+
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, isActive ? 11 : 8.5, 0, Math.PI * 2);
+          ctx.fillStyle = pt.color;
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+
+          ctx.font = "600 11.5px " + getComputedStyle(document.body).fontFamily;
+          ctx.fillStyle = "#111827";
+          ctx.fillText(pt.label, pos.x + 11, pos.y - 6);
+        });
+
+        updatePixelMetrics(pRefA, pRefB, pShoulder, pHip);
+      }
+
+      function updatePixelMetrics(pRefA, pRefB, pShoulder, pHip) {
+        const refPx = Math.max(10, distPx(pRefA, pRefB));
+        const bodyPx = distPx(pShoulder, pHip);
+        const cmPerPx = refRealCm / refPx;
+
+        refPxReadout.textContent = refPx.toFixed(1) + " px";
+        scaleRatioReadout.textContent = cmPerPx.toFixed(3) + " cm/px";
+        bodySpanPxReadout.textContent = bodyPx.toFixed(1) + " px";
+      }
+
+      /* ======================================================================
+         POINTER DRAG INTERACTION ON CANVAS
+         ====================================================================== */
+      function getPointerPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches && evt.touches.length ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches && evt.touches.length ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function findHitPoint(pos) {
+        const hitRadius = 18;
+        let closestKey = null;
+        let bestDist = hitRadius;
+
+        for (const [key, pt] of Object.entries(points)) {
+          const px = toPx(pt);
+          const d = Math.hypot(px.x - pos.x, px.y - pos.y);
+          if (d <= bestDist) {
+            bestDist = d;
+            closestKey = key;
+          }
+        }
+        return closestKey;
+      }
+
+      function onPointerDown(evt) {
+        const pos = getPointerPos(evt);
+        const hitKey = findHitPoint(pos);
+        if (hitKey) {
+          activeDragKey = hitKey;
+          canvas.classList.add("dragging");
+          drawCanvas();
+        }
+      }
+
+      function onPointerMove(evt) {
+        if (!activeDragKey) return;
+        evt.preventDefault();
+        const pos = getPointerPos(evt);
+        const { width, height } = getLogicalSize();
+
+        const clampedX = Math.max(0.03, Math.min(0.97, pos.x / Math.max(1, width)));
+        const clampedY = Math.max(0.05, Math.min(0.95, pos.y / Math.max(1, height)));
+
+        points[activeDragKey].x = clampedX;
+        points[activeDragKey].y = clampedY;
+
+        // Recompute cm measurements from reference line & body keypoints
+        syncMeasurementsFromPoints();
+        drawCanvas();
+      }
+
+      function onPointerUp() {
+        if (!activeDragKey) return;
+        activeDragKey = null;
+        canvas.classList.remove("dragging");
+        drawCanvas();
+      }
+
+      function syncMeasurementsFromPoints() {
+        const pRefA = toPx(points.refStart);
+        const pRefB = toPx(points.refEnd);
+        const pShoulder = toPx(points.shoulder);
+        const pGirth = toPx(points.girth);
+        const pHip = toPx(points.hip);
+
+        const refPx = Math.max(15, distPx(pRefA, pRefB));
+        const cmPerPx = refRealCm / refPx;
+
+        // Body length from shoulder to hip/tail pin
+        const rawLengthCm = distPx(pShoulder, pHip) * cmPerPx;
+        // Approximate girth proportional to shoulder-to-girth span and species factor
+        const girthSpanCm = distPx(pShoulder, pGirth) * cmPerPx;
+        const rawGirthCm = girthSpanCm * 2.15;
+
+        bodyLengthCm = clampValue(Number(rawLengthCm.toFixed(1)), 45, 260);
+        heartGirthCm = clampValue(Number(rawGirthCm.toFixed(1)), 40, 280);
+
+        setMeasurementInputs(heartGirthCm, bodyLengthCm);
+        updateWeightCalculations();
+      }
+
+      function clampValue(val, min, max) {
+        if (Number.isNaN(val)) return min;
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function setMeasurementInputs(girth, length) {
+        heartGirthNum.value = girth;
+        heartGirthRange.value = girth;
+        bodyLengthNum.value = length;
+        bodyLengthRange.value = length;
+      }
+
+      /* ======================================================================
+         WEIGHT FORMULA & ERROR CALCULATIONS
+         ====================================================================== */
+      function updateWeightCalculations() {
+        const species = speciesSelect.value;
+        const multiplier = Number(config.multipliers[species] ?? 1.0);
+
+        // Convert cm to inches (1 in = 2.54 cm)
+        const girthIn = heartGirthCm / 2.54;
+        const lengthIn = bodyLengthCm / 2.54;
+
+        // Baseline formula: Weight (lb) = (Heart girth_in^2 * Body length_in) / 300
+        const baselineLb = (Math.pow(girthIn, 2) * lengthIn) / 300;
+        // Convert lb to kg (1 lb = 0.453592 kg)
+        const baselineKg = baselineLb * 0.453592;
+        const calibratedKg = baselineKg * multiplier;
+
+        lastComputed.baselineLb = baselineLb;
+        lastComputed.baselineKg = baselineKg;
+        lastComputed.calibratedKg = calibratedKg;
+
+        baselineKgOut.textContent = baselineKg.toFixed(1) + " kg";
+        baselineLbOut.textContent = baselineLb.toFixed(1) + " lb (raw)";
+        calibratedKgOut.textContent = calibratedKg.toFixed(1) + " kg";
+        activeMultiplierText.textContent = multiplier.toFixed(2);
+        errorRangeOut.textContent = `Range: ±${config.errorBandPercent}% (Target <10%)`;
+
+        updateActualWeightError();
+      }
+
+      function updateActualWeightError() {
+        const rawActual = parseFloat(actualWeightInput.value);
+        if (!Number.isFinite(rawActual) || rawActual <= 0) {
+          lastComputed.errorPct = null;
+          liveErrorReadout.textContent = "Live Error: Enter scale weight to compare (% & MAE)";
+          return;
+        }
+
+        const est = lastComputed.calibratedKg;
+        const absErrKg = Math.abs(est - rawActual);
+        const pctErr = (absErrKg / rawActual) * 100;
+        lastComputed.errorPct = pctErr;
+
+        const targetFlag = pctErr < 10 ? "Within <10% target" : "Above 10% target";
+        liveErrorReadout.textContent = `Error: ${pctErr.toFixed(1)}% (MAE: ${absErrKg.toFixed(1)} kg) • ${targetFlag}`;
+      }
+
+      /* ======================================================================
+         RECORDS HISTORY & CSV EXPORT
+         ====================================================================== */
+      function renderRecordsTable() {
+        if (!records.length) {
+          recordsTableBody.innerHTML =
+            '<tr><td colspan="9" class="empty-state">No records saved yet. Click "Save Record" above to add an entry.</td></tr>';
+          return;
+        }
+
+        recordsTableBody.innerHTML = records
+          .map((rec) => {
+            const actualStr = rec.actualKg != null ? rec.actualKg.toFixed(1) : "—";
+            const errStr = rec.errorPct != null ? rec.errorPct.toFixed(1) + "%" : "—";
+            return `
+              <tr>
+                <td>${escapeHtml(rec.time)}</td>
+                <td>${escapeHtml(rec.species)}</td>
+                <td>${rec.heartGirthCm.toFixed(1)}</td>
+                <td>${rec.bodyLengthCm.toFixed(1)}</td>
+                <td>${rec.baselineKg.toFixed(1)}</td>
+                <td><strong>${rec.calibratedKg.toFixed(1)}</strong></td>
+                <td>${actualStr}</td>
+                <td>${errStr}</td>
+                <td>
+                  <button type="button" class="btn-danger-soft btn-sm delete-rec-btn" data-id="${escapeHtml(rec.id)}">Delete</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function exportRecordsToCsv() {
+        if (!records.length) {
+          setStatus("No records available to export.");
+          return;
+        }
+
+        const headers = [
+          "ID",
+          "Timestamp",
+          "Species",
+          "Reference_cm",
+          "Heart_Girth_cm",
+          "Body_Length_cm",
+          "Baseline_Weight_kg",
+          "Calibrated_Weight_kg",
+          "Actual_Scale_Weight_kg",
+          "Error_Percent"
+        ];
+
+        const rows = records.map((r) => [
+          r.id,
+          r.time,
+          r.species,
+          r.refRealCm,
+          r.heartGirthCm.toFixed(1),
+          r.bodyLengthCm.toFixed(1),
+          r.baselineKg.toFixed(2),
+          r.calibratedKg.toFixed(2),
+          r.actualKg != null ? r.actualKg.toFixed(2) : "",
+          r.errorPct != null ? r.errorPct.toFixed(2) : ""
+        ]);
+
+        const csvContent = [headers, ...rows]
+          .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+          .join("\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "livestock_weight_records.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        setStatus("Downloaded livestock_weight_records.csv");
+      }
+
+      /* ======================================================================
+         EVENT LISTENERS
+         ====================================================================== */
+      presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.preset;
+          const preset = PRESETS[key];
+          if (!preset) return;
+
+          currentPresetKey = key;
+          uploadedImage = null;
+          presetButtons.forEach((b) => b.classList.toggle("active", b === btn));
+
+          speciesSelect.value = preset.species;
+          points = clonePoints(preset.points);
+          heartGirthCm = preset.heartGirthCm;
+          bodyLengthCm = preset.bodyLengthCm;
+
+          setMeasurementInputs(heartGirthCm, bodyLengthCm);
+          updateWeightCalculations();
+          drawCanvas();
+          setStatus(`Loaded ${preset.label} preset.`);
+        });
+      });
+
+      photoUploadInput.addEventListener("change", (evt) => {
+        const file = evt.target.files && evt.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            uploadedImage = img;
+            presetButtons.forEach((b) => b.classList.remove("active"));
+            drawCanvas();
+            setStatus(`Uploaded "${file.name}". Drag keypoints to align.`);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      refRadios.forEach((radio) => {
+        radio.addEventListener("change", () => {
+          refRealCm = parseFloat(radio.value) || 100;
+          syncMeasurementsFromPoints();
+          drawCanvas();
+        });
+      });
+
+      resetPointsBtn.addEventListener("click", () => {
+        const preset = PRESETS[currentPresetKey] || PRESETS.cattle;
+        points = clonePoints(preset.points);
+        heartGirthCm = preset.heartGirthCm;
+        bodyLengthCm = preset.bodyLengthCm;
+        setMeasurementInputs(heartGirthCm, bodyLengthCm);
+        updateWeightCalculations();
+        drawCanvas();
+        setStatus("Reset reference and body keypoints.");
+      });
+
+      function onGirthChanged(val) {
+        heartGirthCm = clampValue(parseFloat(val), 40, 280);
+        heartGirthNum.value = heartGirthCm;
+        heartGirthRange.value = heartGirthCm;
+        updateWeightCalculations();
+      }
+
+      function onLengthChanged(val) {
+        bodyLengthCm = clampValue(parseFloat(val), 45, 260);
+        bodyLengthNum.value = bodyLengthCm;
+        bodyLengthRange.value = bodyLengthCm;
+        updateWeightCalculations();
+      }
+
+      heartGirthNum.addEventListener("input", (e) => onGirthChanged(e.target.value));
+      heartGirthRange.addEventListener("input", (e) => onGirthChanged(e.target.value));
+      bodyLengthNum.addEventListener("input", (e) => onLengthChanged(e.target.value));
+      bodyLengthRange.addEventListener("input", (e) => onLengthChanged(e.target.value));
+
+      speciesSelect.addEventListener("change", updateWeightCalculations);
+      actualWeightInput.addEventListener("input", updateActualWeightError);
+
+      saveRecordBtn.addEventListener("click", () => {
+        const rawActual = parseFloat(actualWeightInput.value);
+        const hasActual = Number.isFinite(rawActual) && rawActual > 0;
+        const entry = {
+          id: "rec_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          species: speciesSelect.value,
+          refRealCm,
+          heartGirthCm,
+          bodyLengthCm,
+          baselineKg: lastComputed.baselineKg,
+          calibratedKg: lastComputed.calibratedKg,
+          actualKg: hasActual ? rawActual : null,
+          errorPct: hasActual ? lastComputed.errorPct : null
+        };
+
+        records.unshift(entry);
+        saveRecordsToStorage();
+        renderRecordsTable();
+        setStatus("Saved weight record to history.");
+      });
+
+      recordsTableBody.addEventListener("click", (evt) => {
+        const btn = evt.target.closest(".delete-rec-btn");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        records = records.filter((r) => r.id !== id);
+        saveRecordsToStorage();
+        renderRecordsTable();
+        setStatus("Deleted record.");
+      });
+
+      clearAllRecordsBtn.addEventListener("click", () => {
+        records = [];
+        saveRecordsToStorage();
+        renderRecordsTable();
+        setStatus("Cleared all saved records.");
+      });
+
+      exportCsvBtn.addEventListener("click", exportRecordsToCsv);
+
+      // Canvas mouse & touch events
+      canvas.addEventListener("mousedown", onPointerDown);
+      window.addEventListener("mousemove", onPointerMove);
+      window.addEventListener("mouseup", onPointerUp);
+
+      canvas.addEventListener("touchstart", onPointerDown, { passive: false });
+      window.addEventListener("touchmove", onPointerMove, { passive: false });
+      window.addEventListener("touchend", onPointerUp);
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // Quick Edit Config controls
+      toggleConfigBtn.addEventListener("click", () => {
+        configSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        cfgTitle.focus();
+      });
+
+      applyConfigBtn.addEventListener("click", () => {
+        config.projectTitle = cfgTitle.value.trim() || DEFAULT_CONFIG.projectTitle;
+        config.presenterName = cfgPresenter.value.trim() || DEFAULT_CONFIG.presenterName;
+        config.supervisorName = cfgSupervisor.value.trim() || DEFAULT_CONFIG.supervisorName;
+        config.multipliers.Cattle = clampValue(parseFloat(cfgMultCattle.value), 0.5, 2.0);
+        config.multipliers.Buffalo = clampValue(parseFloat(cfgMultBuffalo.value), 0.5, 2.0);
+        config.multipliers.Goat = clampValue(parseFloat(cfgMultGoat.value), 0.5, 2.0);
+
+        saveConfigToStorage();
+        syncConfigToUI();
+        setStatus("Configuration updated and saved.");
+      });
+
+      resetConfigBtn.addEventListener("click", () => {
+        config = structuredCloneFallback(DEFAULT_CONFIG);
+        saveConfigToStorage();
+        syncConfigToUI();
+        setStatus("Restored default FYP configuration.");
+      });
+
+      copyJsonBtn.addEventListener("click", () => {
+        configJsonArea.select();
+        configJsonArea.setSelectionRange(0, configJsonArea.value.length);
+        try {
+          document.execCommand("copy");
+          setStatus("Copied editable Config JSON to clipboard.");
+        } catch (err) {
+          setStatus("Selected JSON text—press Ctrl+C / Cmd+C to copy.");
+        }
+      });
+
+      /* ======================================================================
+         INITIALIZATION
+         ====================================================================== */
+      setMeasurementInputs(heartGirthCm, bodyLengthCm);
+      syncConfigToUI();
+      renderRecordsTable();
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
